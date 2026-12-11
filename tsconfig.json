@@ -1,11 +1,15 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "include": [
-    ".astro/types.d.ts",
-    "**/*",
-    "./.cloudflare/types/index.d.ts"
-  ],
-  "exclude": [
-    "dist"
-  ]
+  "include": [".astro/types.d.ts", "**/*", "./.cloudflare/types/index.d.ts"],
+  "exclude": ["dist"],
+  "compilerOptions": {
+    "paths": {
+      "@component/*": ["./src/components/*"],
+      "@hook/*": ["./src/hooks/*"],
+      "@style/*": ["./src/styles/*"],
+      "@utility/*": ["./src/utilities/*"],
+      // Alias for the src directory
+      "@src/*": ["./src/*"]
+    }
+  }
 }
