@@ -1,0 +1,81 @@
+---
+import CommonHead from '@component/CommonHead.astro';
+import '@style/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Julio Palencia — Senior Frontend Developer',
+  description = 'Julio Palencia — Senior Frontend Developer',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <CommonHead title={title} description={description} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<script>
+  (() => {
+    const darkMode = window.matchMedia('(prefers-color-scheme: dark)');
+    const themeSwitcher = '[data-theme-switcher]';
+    let theme = 'system';
+
+    try {
+      const saved = localStorage.getItem('color-theme');
+      if (saved === 'light' || saved === 'dark') theme = saved;
+    } catch {
+      // The system preference still works when storage is unavailable.
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle(
+        'dark',
+        theme === 'dark' || (theme === 'system' && darkMode.matches),
+      );
+    }
+
+    function syncThemeSwitchers() {
+      document.querySelectorAll(themeSwitcher).forEach((tabs) => {
+        tabs.dataset.defaultValue = theme;
+        tabs.dispatchEvent(
+          new CustomEvent('tabs:select', { detail: { value: theme } }),
+        );
+      });
+    }
+
+    document.addEventListener(
+      'tabs:change',
+      ({ target, detail: { value } }) => {
+        if (!target.matches(themeSwitcher) || value === theme) return;
+        if (value !== 'light' && value !== 'dark' && value !== 'system') return;
+
+        theme = value;
+        applyTheme();
+        syncThemeSwitchers();
+        try {
+          localStorage.setItem('color-theme', theme);
+        } catch {
+          // Keep the selection for this visit even if it cannot be saved.
+        }
+      },
+      true,
+    );
+
+    darkMode.addEventListener('change', applyTheme);
+    document.addEventListener('DOMContentLoaded', syncThemeSwitchers);
+    document.addEventListener('astro:after-swap', () => {
+      applyTheme();
+      syncThemeSwitchers();
+    });
+    applyTheme();
+  })();
+</script>

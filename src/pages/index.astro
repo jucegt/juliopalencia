@@ -1,11 +1,25 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import DefaultLayout from '@layout/DefaultLayout.astro';
 ---
 
-<Layout>
-	<Welcome />
-</Layout>
+<DefaultLayout>
+  <main class="mx-auto max-w-xl px-6 py-16 sm:py-28">
+    <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">
+      juliopalencia.com
+    </h1>
+    <p class="mt-2 text-muted-foreground">
+      Senior Frontend Developer · Guatemala
+    </p>
+    <p class="mt-8 text-lg leading-relaxed">
+      I came to frontend development through design. For over 13 years, I’ve
+      been building interfaces that feel simple to use and are easy for other
+      developers to maintain.
+    </p>
+    <a
+      href="mailto:hola@juliopalencia.com"
+      class="mt-6 inline-block underline decoration-muted-foreground underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-4"
+    >
+      hola@juliopalencia.com
+    </a>
+  </main>
+</DefaultLayout>

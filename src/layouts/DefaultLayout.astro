@@ -1,0 +1,14 @@
+---
+import BaseLayout from '@layout/BaseLayout.astro';
+import Header from '@component/Header.astro';
+---
+
+<BaseLayout>
+  <Header />
+  <main class="container mx-auto p-6 rounded-t-4xl border-b-0 bg-background dark:bg-muted/30 border border-border dark:border-border/50">
+    <slot />
+    <div class="min-h-dvh"></div>
+    <div class="min-h-dvh"></div>
+    <div class="min-h-dvh"></div>
+  </main>
+</BaseLayout>

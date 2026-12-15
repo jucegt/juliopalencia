@@ -6,6 +6,7 @@
     "paths": {
       "@component/*": ["./src/components/*"],
       "@hook/*": ["./src/hooks/*"],
+      "@layout/*": ["./src/layouts/*"],
       "@style/*": ["./src/styles/*"],
       "@utility/*": ["./src/utilities/*"],
       // Alias for the src directory
