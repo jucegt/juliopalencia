@@ -6,10 +6,9 @@ import cloudflare from '@astrojs/cloudflare';
 /** @type {NonNullable<import("astro").AstroUserConfig["fonts"]>} */
 const ASTRO_FONTS = [
   {
-    provider: fontProviders.google(),
-    name: 'Inter',
+    provider: fontProviders.fontsource(),
+    name: 'DM Sans Variable',
     cssVariable: '--font-sans',
-    weights: ['100 900'],
     subsets: ['latin'],
   },
 ];
