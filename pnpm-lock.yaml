@@ -11,6 +11,9 @@ importers:
       '@astrojs/cloudflare':
         specifier: ^15.0.0
         version: 15.0.0(@types/node@26.6.12)(astro@7.5.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(jiti@2.7.0)(workerd@1.20261208.1)(yaml@2.9.1)
+      '@data-slot/tabs':
+        specifier: ^1.1.4
+        version: 1.1.4
       '@lucide/astro':
         specifier: ^1.89.0
         version: 1.89.0(astro@7.5.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -413,6 +416,12 @@ packages:
   '@cspotcode/source-map-support@0.8.1':
     resolution: {integrity: sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw==}
     engines: {node: '>=12'}
+
+  '@data-slot/core@1.1.4':
+    resolution: {integrity: sha512-CpjvtYnvkOMHkn6d6l6qaLajsIF3/tso9IZTY+lyhKdLfwsYDDIcFqsjNHGgQ6t0DsBsxVIMdpNzWgWSwI2WIw==}
+
+  '@data-slot/tabs@1.1.4':
+    resolution: {integrity: sha512-fz61LrmEuzSL+rcjrRti9oxyLolFXAsfKrw5b8voleOfiD+LpNBb6vM01pFgTA1ppuFlokkYsPrZO5tyErzr+w==}
 
   '@dotenvx/dotenvx@1.75.1':
     resolution: {integrity: sha512-/BITOC9dmS/edY2zQwZNicQ059O6RKabtQfyEafV0nGtfYRNHYy1DIPiYVcov40+tob9hfmBnbR963dS+EQ1DQ==}
@@ -3486,6 +3495,12 @@ snapshots:
   '@cspotcode/source-map-support@0.8.1':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.9
+
+  '@data-slot/core@1.1.4': {}
+
+  '@data-slot/tabs@1.1.4':
+    dependencies:
+      '@data-slot/core': 1.1.4
 
   '@dotenvx/dotenvx@1.75.1':
     dependencies:
