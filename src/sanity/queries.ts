@@ -17,11 +17,11 @@ export const sectionPagesQuery = defineQuery(`*[_type == "sectionPage" && _id in
 }`);
 
 export const experienceQuery = defineQuery(`*[_type == "company"] | order(order asc, _id asc){
-  "company": title, "id": anchor.current, roles[]{title, start, end, summary}
+  _id, "company": title, "id": anchor.current, roles[]{_key, title, start, end, summary}
 }`);
 
 export const projectsQuery = defineQuery(`*[_type == "project"] | order(order asc, _id asc){
-  title, "id": coalesce(anchor.current, _id), description, href
+  _id, title, "id": coalesce(anchor.current, _id), description, href
 }`);
 
 export const postsQuery = defineQuery(`*[

@@ -26,6 +26,11 @@ export function formatPostDate(date: string) {
   return postDateFormat.format(new Date(date));
 }
 
+export function transitionName(prefix: string, id: string) {
+  const key = id.replace(/[^a-z0-9-]/gi, (character) => `_${character.charCodeAt(0).toString(16)}_`);
+  return `${prefix}${key}`;
+}
+
 export function postTransitionName(pathname: string) {
-  return `post${pathname.replace(/\/$/, "").replace(/[^a-z0-9-]/gi, (character) => `_${character.charCodeAt(0).toString(16)}_`)}`;
+  return transitionName("post", pathname.replace(/\/$/, ""));
 }

@@ -344,11 +344,13 @@ export type SectionPagesQueryResult = Array<{
 
 // Source: ../src/sanity/queries.ts
 // Variable: experienceQuery
-// Query: *[_type == "company"] | order(order asc, _id asc){  "company": title, "id": anchor.current, roles[]{title, start, end, summary}}
+// Query: *[_type == "company"] | order(order asc, _id asc){  _id, "company": title, "id": anchor.current, roles[]{_key, title, start, end, summary}}
 export type ExperienceQueryResult = Array<{
+  _id: string;
   company: string;
   id: string | null;
   roles: Array<{
+    _key: string;
     title: string;
     start: string;
     end: string | null;
@@ -358,8 +360,9 @@ export type ExperienceQueryResult = Array<{
 
 // Source: ../src/sanity/queries.ts
 // Variable: projectsQuery
-// Query: *[_type == "project"] | order(order asc, _id asc){  title, "id": coalesce(anchor.current, _id), description, href}
+// Query: *[_type == "project"] | order(order asc, _id asc){  _id, title, "id": coalesce(anchor.current, _id), description, href}
 export type ProjectsQueryResult = Array<{
+  _id: string;
   title: string;
   id: string;
   description: string;
@@ -391,8 +394,8 @@ declare global {
     '*[_type == "siteSettings" && _id == "siteSettings"][0]{\n  email, "socialLinks": coalesce(socialLinks[]{label, href}, [])\n}': SettingsQueryResult;
     '*[_type == "home" && _id == "home"][0]{\n  title, subtitle, content, seoTitle, seoDescription, openGraph{\n  title, description, "imageUrl": image.asset->url, imageAlt\n}\n}': HomeQueryResult;
     '*[_type == "sectionPage" && _id in ["experiencePage", "projectsPage", "writingPage"]]{\n  _id, title, cta, emptyMessage, seoTitle, seoDescription, openGraph{\n  title, description, "imageUrl": image.asset->url, imageAlt\n}\n}': SectionPagesQueryResult;
-    '*[_type == "company"] | order(order asc, _id asc){\n  "company": title, "id": anchor.current, roles[]{title, start, end, summary}\n}': ExperienceQueryResult;
-    '*[_type == "project"] | order(order asc, _id asc){\n  title, "id": coalesce(anchor.current, _id), description, href\n}': ProjectsQueryResult;
+    '*[_type == "company"] | order(order asc, _id asc){\n  _id, "company": title, "id": anchor.current, roles[]{_key, title, start, end, summary}\n}': ExperienceQueryResult;
+    '*[_type == "project"] | order(order asc, _id asc){\n  _id, title, "id": coalesce(anchor.current, _id), description, href\n}': ProjectsQueryResult;
     '*[\n  _type == "post" && defined(slug.current) && slug.current != "" && defined(body[0])\n] | order(date desc, _id asc){\n  title, "slug": slug.current, date, description, body, seoTitle, seoDescription, openGraph{\n  title, description, "imageUrl": image.asset->url, imageAlt\n}\n}': PostsQueryResult;
   }
 }

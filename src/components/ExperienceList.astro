@@ -1,5 +1,5 @@
 ---
-import { formatMonthYear } from '@utility/utils';
+import { formatMonthYear, transitionName } from '@utility/utils';
 import type { ExperienceQueryResult } from '@src/sanity/sanity.types';
 
 interface Props {
@@ -31,12 +31,12 @@ function formatTenure(start: string, end: string | null) {
 ---
 
 <div class="mt-3 divide-y">
-  {(preview ? entries.slice(0, 1) : entries).map(({ company, id, roles }) => (
+  {(preview ? entries.slice(0, 1) : entries).map(({ _id, company, id, roles }) => (
     <div id={id ?? undefined} class="grid scroll-mt-8 gap-3 py-5 sm:grid-cols-4 sm:gap-6">
-      <CompanyHeading transition:name={id ? `company-${id}` : undefined} class="w-fit font-medium">{company}</CompanyHeading>
+      <CompanyHeading transition:name={transitionName('company-', _id)} class="w-fit font-medium">{company}</CompanyHeading>
       <ol class="space-y-5 sm:col-span-3">
-        {(preview ? roles.slice(0, 1) : roles).map(({ title, start, end, summary }, index) => (
-          <li transition:name={id && index === 0 ? `role-${id}` : undefined}>
+        {(preview ? roles.slice(0, 1) : roles).map(({ _key, title, start, end, summary }) => (
+          <li transition:name={transitionName('role-', `${_id}/${_key}`)}>
             <RoleHeading class="font-medium">{title}</RoleHeading>
             <p class="mt-0.5 font-mono text-sm text-muted-foreground">
               {formatTenure(start, end)}{' · '}
