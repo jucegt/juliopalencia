@@ -1,18 +1,19 @@
 ---
 import DefaultLayout from '@layout/DefaultLayout.astro';
 import { formatPostDate, postTransitionName } from '@utility/utils';
-import type { PostsQueryResult } from '@src/sanity/sanity.types';
+import type { getPosts } from '@src/sanity/content';
+import { articlePath, locale, otherLocale, routes, ui } from '@src/i18n/config';
 
 interface Props {
-  post: PostsQueryResult[number];
+  post: Awaited<ReturnType<typeof getPosts>>[number];
 }
-const { post: { title, date, description, seoTitle, seoDescription, openGraph } } = Astro.props;
+const { post: { title, date, description, seoTitle, seoDescription, openGraph, translatedSlug } } = Astro.props;
 const transitionName = postTransitionName(Astro.url.pathname);
 ---
 
-<DefaultLayout title={seoTitle || title} description={seoDescription || description} openGraph={openGraph} ogType="article">
-  <a href="/writing" class="rounded-sm text-sm text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4">
-    ← Back to writing
+<DefaultLayout title={seoTitle || title} description={seoDescription || description} openGraph={openGraph} ogType="article" alternatePath={translatedSlug ? articlePath(translatedSlug, otherLocale) : undefined}>
+  <a href={routes[locale].writing} class="rounded-sm text-sm text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4">
+    ← {ui.backToWriting}
   </a>
   <article class="mt-10">
     <header class="motion-safe:animate-page-enter">

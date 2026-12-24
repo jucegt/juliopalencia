@@ -1,17 +1,18 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { locale } from '@src/i18n/config';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-const monthYearFormat = new Intl.DateTimeFormat("en", {
+const monthYearFormat = new Intl.DateTimeFormat(locale === 'en' ? 'en' : 'es-GT', {
   month: "short",
   year: "numeric",
   timeZone: "UTC",
 });
 
-const postDateFormat = new Intl.DateTimeFormat("en-US", {
+const postDateFormat = new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : 'es-GT', {
   month: "short",
   day: "numeric",
   year: "numeric",

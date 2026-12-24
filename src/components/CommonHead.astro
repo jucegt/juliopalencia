@@ -1,18 +1,27 @@
 ---
 import { Font } from 'astro:assets';
 import { ClientRouter } from 'astro:transitions';
-import type { HomeQueryResult } from '@src/sanity/sanity.types';
+import { locale, otherLocale, pageUrl } from '@src/i18n/config';
 
 interface Props {
   title: string;
   description: string;
-  openGraph?: NonNullable<HomeQueryResult>['openGraph'];
+  openGraph?: {
+    title?: string | null;
+    description?: string | null;
+    imageUrl?: string | null;
+    imageAlt?: string | null;
+  } | null;
+  alternatePath?: string;
+  noIndex?: boolean;
   ogType?: 'website' | 'article';
   enableTransitions?: boolean;
 }
 
-const { title, description, openGraph, ogType = 'website', enableTransitions = true } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const { title, description, openGraph, alternatePath, noIndex, ogType = 'website', enableTransitions = true } = Astro.props;
+const canonical = pageUrl(Astro.url.pathname);
+const alternate = alternatePath && pageUrl(alternatePath, otherLocale);
+const ogLocales = { en: 'en_US', es: 'es_GT' };
 ---
 
 <meta charset="utf-8" />
@@ -21,8 +30,17 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 <link rel="icon" href="/favicon.ico" />
 <title>{title}</title>
 <meta name="description" content={description} />
-<link rel="canonical" href={canonical} />
+{noIndex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+{alternate && (
+  <>
+    <link rel="alternate" hreflang={locale} href={canonical} />
+    <link rel="alternate" hreflang={otherLocale} href={alternate} />
+    <link rel="alternate" hreflang="x-default" href={locale === 'en' ? canonical : alternate} />
+    <meta property="og:locale:alternate" content={ogLocales[otherLocale]} />
+  </>
+)}
 <meta property="og:type" content={ogType} />
+<meta property="og:locale" content={ogLocales[locale]} />
 <meta property="og:url" content={canonical} />
 <meta property="og:title" content={openGraph?.title || title} />
 <meta property="og:description" content={openGraph?.description || description} />

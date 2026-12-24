@@ -1,5 +1,6 @@
 import { defineConfig } from 'sanity';
 import { structureTool } from 'sanity/structure';
+import { documentInternationalization } from '@sanity/document-internationalization';
 import { schemaTypes, singletons } from './schema';
 
 const singletonTypes = new Set<string>(singletons.map(({ type }) => type));
@@ -12,6 +13,11 @@ export default defineConfig({
   releases: { enabled: false },
   scheduledDrafts: { enabled: false },
   plugins: [
+    documentInternationalization({
+      supportedLanguages: [{ id: 'en', title: 'English' }, { id: 'es', title: 'Español' }],
+      schemaTypes: ['post'],
+      weakReferences: true,
+    }),
     structureTool({
       structure: (S) => S.list().title('Portfolio').items([
         ...singletons.map(({ id, type, title }) =>
@@ -21,7 +27,7 @@ export default defineConfig({
         ),
         S.divider(),
         ...S.documentTypeListItems()
-          .filter((item) => !singletonTypes.has(item.getId() ?? ''))
+          .filter((item) => !singletonTypes.has(item.getId() ?? '') && item.getId() !== 'translation.metadata')
           .map((item) => item.getId() === 'company' ? item.title('Experience') : item),
       ]),
     }),

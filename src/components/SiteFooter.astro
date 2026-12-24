@@ -3,15 +3,18 @@ import { ArrowUpRightIcon } from '@lucide/astro';
 import type { SettingsQueryResult } from '@src/sanity/sanity.types';
 import Link from './Link.astro';
 import ThemeSwitcher from './ThemeSwitcher.astro';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import { ui } from '@src/i18n/config';
 
-type Props = Pick<NonNullable<SettingsQueryResult>, 'email' | 'socialLinks'>;
-const { email, socialLinks } = Astro.props;
+type Props = Pick<NonNullable<SettingsQueryResult>, 'email' | 'socialLinks'>
+  & import('astro/types').ComponentProps<typeof LanguageSwitcher>;
+const { email, socialLinks, ...language } = Astro.props;
 const linkClass = 'rounded-sm underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-4';
 ---
 
 <footer class="mt-16 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t pt-5 sm:mt-20">
   <ul class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-    <li><a href={`mailto:${email}`} class={linkClass}>Email</a></li>
+    <li><a href={`mailto:${email}`} class={linkClass}>{ui.email}</a></li>
     {socialLinks.map(({ label, href }) => /^https?:\/\//i.test(href) && (
       <li>
         <Link href={href} class:list={[linkClass, 'inline-flex items-center gap-1']}>
@@ -20,7 +23,8 @@ const linkClass = 'rounded-sm underline decoration-border underline-offset-4 hov
       </li>
     ))}
   </ul>
-  <div class="ml-auto">
+  <div class="ml-auto flex items-center gap-4 text-sm">
+    <LanguageSwitcher {...language} />
     <ThemeSwitcher />
   </div>
 </footer>

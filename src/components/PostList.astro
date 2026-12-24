@@ -1,6 +1,7 @@
 ---
 import type { PostsQueryResult } from '@src/sanity/sanity.types';
 import { formatPostDate, postTransitionName } from '@utility/utils';
+import { articlePath } from '@src/i18n/config';
 
 interface Props {
   posts: Pick<PostsQueryResult[number], 'slug' | 'title' | 'date' | 'description'>[];
@@ -11,7 +12,7 @@ const { posts, preview = false } = Astro.props;
 
 <ul class="mt-3 divide-y">
   {(preview ? posts.slice(0, 1) : posts).map(({ slug, title, date, description }) => {
-    const url = `/writing/${slug}`;
+    const url = articlePath(slug);
     const transitionName = postTransitionName(url);
     return (
       <li class="py-4">

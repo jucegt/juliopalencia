@@ -15,13 +15,6 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: schema.json
-export type OpenGraph = {
-  title?: string;
-  description?: string;
-  image?: OpenGraphImage;
-  imageAlt?: string;
-};
-
 export type SanityImageAssetReference = {
   _ref: string;
   _type: "reference";
@@ -37,20 +30,64 @@ export type OpenGraphImage = {
   _type: "image";
 };
 
-export type Post = {
+export type OpenGraph = {
+  title?: string;
+  description?: string;
+  image?: OpenGraphImage;
+  imageAlt?: string;
+};
+
+export type EsOpenGraph = {
+  title?: string;
+  description?: string;
+  image?: OpenGraphImage;
+  imageAlt?: string;
+};
+
+export type Project = {
   _id: string;
-  _type: "post";
+  _type: "project";
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
   title: string;
-  slug: Slug;
+  anchor?: Slug;
+  order: number;
   description: string;
-  date: string;
-  body: RichText;
-  seoTitle?: string;
-  seoDescription?: string;
-  openGraph?: OpenGraph;
+  es?: {
+    title?: string;
+    description: string;
+  };
+  href?: string;
+};
+
+export type Company = {
+  _id: string;
+  _type: "company";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title: string;
+  anchor?: Slug;
+  order: number;
+  roles: Array<{
+    title: string;
+    start: string;
+    end?: string;
+    summary: string;
+    es?: {
+      title: string;
+      summary: string;
+    };
+    _type: "role";
+    _key: string;
+  }>;
+};
+
+export type Slug = {
+  _type: "slug";
+  current: string;
+  source?: string;
 };
 
 export type RichText = Array<{
@@ -72,44 +109,6 @@ export type RichText = Array<{
   _key: string;
 }>;
 
-export type Slug = {
-  _type: "slug";
-  current: string;
-  source?: string;
-};
-
-export type Project = {
-  _id: string;
-  _type: "project";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  title: string;
-  anchor?: Slug;
-  order: number;
-  description: string;
-  href?: string;
-};
-
-export type Company = {
-  _id: string;
-  _type: "company";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  title: string;
-  anchor?: Slug;
-  order: number;
-  roles: Array<{
-    title: string;
-    start: string;
-    end?: string;
-    summary: string;
-    _type: "role";
-    _key: string;
-  }>;
-};
-
 export type SectionPage = {
   _id: string;
   _type: "sectionPage";
@@ -122,6 +121,14 @@ export type SectionPage = {
   seoTitle: string;
   seoDescription: string;
   openGraph?: OpenGraph;
+  es?: {
+    title: string;
+    cta: string;
+    emptyMessage?: string;
+    seoTitle: string;
+    seoDescription: string;
+    openGraph?: EsOpenGraph;
+  };
 };
 
 export type Home = {
@@ -136,24 +143,15 @@ export type Home = {
   seoTitle: string;
   seoDescription: string;
   openGraph?: OpenGraph;
+  es?: {
+    subtitle: string;
+    content: RichText;
+    seoTitle: string;
+    seoDescription: string;
+    openGraph?: EsOpenGraph;
+  };
   intro?: string;
   bio?: RichText;
-};
-
-export type SanityImageCrop = {
-  _type: "sanity.imageCrop";
-  top: number;
-  bottom: number;
-  left: number;
-  right: number;
-};
-
-export type SanityImageHotspot = {
-  _type: "sanity.imageHotspot";
-  x: number;
-  y: number;
-  height: number;
-  width: number;
 };
 
 export type SiteSettings = {
@@ -172,6 +170,68 @@ export type SiteSettings = {
   siteName?: string;
   title?: string;
   description?: string;
+};
+
+export type TranslationMetadata = {
+  _id: string;
+  _type: "translation.metadata";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  translations?: InternationalizedArrayReference;
+  schemaTypes?: Array<string>;
+};
+
+export type InternationalizedArrayReference = Array<
+  {
+    _key: string;
+  } & InternationalizedArrayReferenceValue
+>;
+
+export type PostReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "post";
+};
+
+export type InternationalizedArrayReferenceValue = {
+  _type: "internationalizedArrayReferenceValue";
+  value?: PostReference;
+  language: string;
+};
+
+export type Post = {
+  _id: string;
+  _type: "post";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  language?: string;
+  title: string;
+  slug: Slug;
+  description: string;
+  date: string;
+  body: RichText;
+  seoTitle?: string;
+  seoDescription?: string;
+  openGraph?: OpenGraph;
+};
+
+export type SanityImageCrop = {
+  _type: "sanity.imageCrop";
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+};
+
+export type SanityImageHotspot = {
+  _type: "sanity.imageHotspot";
+  x: number;
+  y: number;
+  height: number;
+  width: number;
 };
 
 export type SanityImagePaletteSwatch = {
@@ -272,19 +332,24 @@ export type Geopoint = {
 };
 
 export type AllSanitySchemaTypes =
-  | OpenGraph
   | SanityImageAssetReference
   | OpenGraphImage
-  | Post
-  | RichText
-  | Slug
+  | OpenGraph
+  | EsOpenGraph
   | Project
   | Company
+  | Slug
+  | RichText
   | SectionPage
   | Home
+  | SiteSettings
+  | TranslationMetadata
+  | InternationalizedArrayReference
+  | PostReference
+  | InternationalizedArrayReferenceValue
+  | Post
   | SanityImageCrop
   | SanityImageHotspot
-  | SiteSettings
   | SanityImagePaletteSwatch
   | SanityImagePalette
   | SanityImageDimensions
@@ -309,7 +374,7 @@ export type SettingsQueryResult = {
 
 // Source: ../src/sanity/queries.ts
 // Variable: homeQuery
-// Query: *[_type == "home" && _id == "home"][0]{  title, subtitle, content, seoTitle, seoDescription, openGraph{  title, description, "imageUrl": image.asset->url, imageAlt}}
+// Query: *[_type == "home" && _id == "home"][0]{  title, subtitle, content, seoTitle, seoDescription, openGraph{  title, description, "imageUrl": image.asset->url, imageAlt}, es{subtitle, content, seoTitle, seoDescription, openGraph{  title, description, "imageUrl": image.asset->url, imageAlt}}}
 export type HomeQueryResult = {
   title: string;
   subtitle: string;
@@ -322,11 +387,23 @@ export type HomeQueryResult = {
     imageUrl: string | null;
     imageAlt: string | null;
   } | null;
+  es: {
+    subtitle: string;
+    content: RichText;
+    seoTitle: string;
+    seoDescription: string;
+    openGraph: {
+      title: string | null;
+      description: string | null;
+      imageUrl: string | null;
+      imageAlt: string | null;
+    } | null;
+  } | null;
 } | null;
 
 // Source: ../src/sanity/queries.ts
 // Variable: sectionPagesQuery
-// Query: *[_type == "sectionPage" && _id in ["experiencePage", "projectsPage", "writingPage"]]{  _id, title, cta, emptyMessage, seoTitle, seoDescription, openGraph{  title, description, "imageUrl": image.asset->url, imageAlt}}
+// Query: *[_type == "sectionPage" && _id in ["experiencePage", "projectsPage", "writingPage"]]{  _id, title, cta, emptyMessage, seoTitle, seoDescription, openGraph{  title, description, "imageUrl": image.asset->url, imageAlt}, es{title, cta, emptyMessage, seoTitle, seoDescription, openGraph{  title, description, "imageUrl": image.asset->url, imageAlt}}}
 export type SectionPagesQueryResult = Array<{
   _id: string;
   title: string;
@@ -340,11 +417,24 @@ export type SectionPagesQueryResult = Array<{
     imageUrl: string | null;
     imageAlt: string | null;
   } | null;
+  es: {
+    title: string;
+    cta: string;
+    emptyMessage: string | null;
+    seoTitle: string;
+    seoDescription: string;
+    openGraph: {
+      title: string | null;
+      description: string | null;
+      imageUrl: string | null;
+      imageAlt: string | null;
+    } | null;
+  } | null;
 }>;
 
 // Source: ../src/sanity/queries.ts
 // Variable: experienceQuery
-// Query: *[_type == "company"] | order(order asc, _id asc){  _id, "company": title, "id": anchor.current, roles[]{_key, title, start, end, summary}}
+// Query: *[_type == "company"] | order(order asc, _id asc){  _id, "company": title, "id": anchor.current, roles[]{_key, title, start, end, summary, es{title, summary}}}
 export type ExperienceQueryResult = Array<{
   _id: string;
   company: string;
@@ -355,24 +445,34 @@ export type ExperienceQueryResult = Array<{
     start: string;
     end: string | null;
     summary: string;
+    es: {
+      title: string;
+      summary: string;
+    } | null;
   }>;
 }>;
 
 // Source: ../src/sanity/queries.ts
 // Variable: projectsQuery
-// Query: *[_type == "project"] | order(order asc, _id asc){  _id, title, "id": coalesce(anchor.current, _id), description, href}
+// Query: *[_type == "project"] | order(order asc, _id asc){  _id, title, "id": coalesce(anchor.current, _id), description, href, es{title, description}}
 export type ProjectsQueryResult = Array<{
   _id: string;
   title: string;
   id: string;
   description: string;
   href: string | null;
+  es: {
+    title: string | null;
+    description: string;
+  } | null;
 }>;
 
 // Source: ../src/sanity/queries.ts
 // Variable: postsQuery
-// Query: *[  _type == "post" && defined(slug.current) && slug.current != "" && defined(body[0])] | order(date desc, _id asc){  title, "slug": slug.current, date, description, body, seoTitle, seoDescription, openGraph{  title, description, "imageUrl": image.asset->url, imageAlt}}
+// Query: *[  _type == "post" && defined(slug.current) && slug.current != "" && defined(body[0])] | order(date desc, _id asc){  _id, "language": coalesce(language, "en"), title, "slug": slug.current, date, description, body,  seoTitle, seoDescription, openGraph{  title, description, "imageUrl": image.asset->url, imageAlt},  "translationIds": *[_type == "translation.metadata" && ^._id in translations[].value._ref][0].translations[].value._ref}
 export type PostsQueryResult = Array<{
+  _id: string;
+  language: string | "en";
   title: string;
   slug: string;
   date: string;
@@ -386,17 +486,18 @@ export type PostsQueryResult = Array<{
     imageUrl: string | null;
     imageAlt: string | null;
   } | null;
+  translationIds: Array<string | null> | null;
 }>;
 
 // Query TypeMap
 declare global {
   interface SanityQueries {
     '*[_type == "siteSettings" && _id == "siteSettings"][0]{\n  email, "socialLinks": coalesce(socialLinks[]{label, href}, [])\n}': SettingsQueryResult;
-    '*[_type == "home" && _id == "home"][0]{\n  title, subtitle, content, seoTitle, seoDescription, openGraph{\n  title, description, "imageUrl": image.asset->url, imageAlt\n}\n}': HomeQueryResult;
-    '*[_type == "sectionPage" && _id in ["experiencePage", "projectsPage", "writingPage"]]{\n  _id, title, cta, emptyMessage, seoTitle, seoDescription, openGraph{\n  title, description, "imageUrl": image.asset->url, imageAlt\n}\n}': SectionPagesQueryResult;
-    '*[_type == "company"] | order(order asc, _id asc){\n  _id, "company": title, "id": anchor.current, roles[]{_key, title, start, end, summary}\n}': ExperienceQueryResult;
-    '*[_type == "project"] | order(order asc, _id asc){\n  _id, title, "id": coalesce(anchor.current, _id), description, href\n}': ProjectsQueryResult;
-    '*[\n  _type == "post" && defined(slug.current) && slug.current != "" && defined(body[0])\n] | order(date desc, _id asc){\n  title, "slug": slug.current, date, description, body, seoTitle, seoDescription, openGraph{\n  title, description, "imageUrl": image.asset->url, imageAlt\n}\n}': PostsQueryResult;
+    '*[_type == "home" && _id == "home"][0]{\n  title, subtitle, content, seoTitle, seoDescription, openGraph{\n  title, description, "imageUrl": image.asset->url, imageAlt\n}, es{subtitle, content, seoTitle, seoDescription, openGraph{\n  title, description, "imageUrl": image.asset->url, imageAlt\n}}\n}': HomeQueryResult;
+    '*[_type == "sectionPage" && _id in ["experiencePage", "projectsPage", "writingPage"]]{\n  _id, title, cta, emptyMessage, seoTitle, seoDescription, openGraph{\n  title, description, "imageUrl": image.asset->url, imageAlt\n}, es{title, cta, emptyMessage, seoTitle, seoDescription, openGraph{\n  title, description, "imageUrl": image.asset->url, imageAlt\n}}\n}': SectionPagesQueryResult;
+    '*[_type == "company"] | order(order asc, _id asc){\n  _id, "company": title, "id": anchor.current, roles[]{_key, title, start, end, summary, es{title, summary}}\n}': ExperienceQueryResult;
+    '*[_type == "project"] | order(order asc, _id asc){\n  _id, title, "id": coalesce(anchor.current, _id), description, href, es{title, description}\n}': ProjectsQueryResult;
+    '*[\n  _type == "post" && defined(slug.current) && slug.current != "" && defined(body[0])\n] | order(date desc, _id asc){\n  _id, "language": coalesce(language, "en"), title, "slug": slug.current, date, description, body,\n  seoTitle, seoDescription, openGraph{\n  title, description, "imageUrl": image.asset->url, imageAlt\n},\n  "translationIds": *[_type == "translation.metadata" && ^._id in translations[].value._ref][0].translations[].value._ref\n}': PostsQueryResult;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

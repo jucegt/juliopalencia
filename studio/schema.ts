@@ -34,6 +34,16 @@ const pageMetadata = [
   defineField({ ...seoDescription, validation: (rule) => rule.required() }),
   openGraphField,
 ];
+
+const spanish = (fields: ReturnType<typeof defineField>[], group?: string) => defineField({
+  name: 'es',
+  title: 'Español',
+  type: 'object',
+  group,
+  fields,
+});
+const spanishGroup = { name: 'es', title: 'Español' };
+const spanishMetadata = pageMetadata.map((field) => ({ ...field, group: undefined }));
 const yearMonth = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 function monthField(name: 'start' | 'end', title: string) {
@@ -119,12 +129,17 @@ const home = defineType({
   preview: {
     prepare: () => ({ title: 'Home' }),
   },
-  groups: pageGroups,
+  groups: [...pageGroups, spanishGroup],
   fields: [
     defineField({ ...title, title: 'Name', group: 'content' }),
     defineField({ name: 'subtitle', type: 'string', group: 'content', validation: (rule) => rule.required() }),
     defineField({ name: 'content', type: 'richText', group: 'content', validation: (rule) => rule.required().min(1) }),
     ...pageMetadata,
+    spanish([
+      defineField({ name: 'subtitle', type: 'string', validation: (rule) => rule.required() }),
+      defineField({ name: 'content', type: 'richText', validation: (rule) => rule.required().min(1) }),
+      ...spanishMetadata,
+    ], 'es'),
     defineField({ name: 'intro', type: 'text', hidden: true }),
     defineField({ name: 'bio', type: 'richText', hidden: true }),
   ],
@@ -134,7 +149,7 @@ const sectionPage = defineType({
   name: 'sectionPage',
   title: 'Section page',
   type: 'document',
-  groups: pageGroups,
+  groups: [...pageGroups, spanishGroup],
   fields: [
     defineField({ ...title, title: 'Page heading', group: 'content' }),
     defineField({ name: 'cta', title: 'Home link label', type: 'string', group: 'content', validation: (rule) => rule.required() }),
@@ -146,6 +161,16 @@ const sectionPage = defineType({
       hidden: ({ document }) => document?._id.split('.').at(-1) !== 'writingPage',
     }),
     ...pageMetadata,
+    spanish([
+      title,
+      defineField({ name: 'cta', type: 'string', validation: (rule) => rule.required() }),
+      defineField({
+        name: 'emptyMessage',
+        type: 'string',
+        hidden: ({ document }) => document?._id.split('.').at(-1) !== 'writingPage',
+      }),
+      ...spanishMetadata,
+    ], 'es'),
   ],
 });
 
@@ -186,6 +211,7 @@ const company = defineType({
           monthField('start', 'Start month'),
           monthField('end', 'End month (leave blank for current roles)'),
           defineField({ ...description, name: 'summary' }),
+          spanish([title, defineField({ ...description, name: 'summary' })]),
         ],
       })],
     }),
@@ -202,6 +228,10 @@ const project = defineType({
     anchor,
     order,
     description,
+    spanish([
+      defineField({ name: 'title', type: 'string', description: 'Leave blank to use the shared project name.' }),
+      description,
+    ]),
     defineField({ name: 'href', title: 'Project URL', type: 'url', validation: (rule) => rule.uri({ scheme: ['https', 'http'] }) }),
   ],
 });
@@ -212,12 +242,33 @@ const post = defineType({
   type: 'document',
   groups: pageGroups,
   fields: [
+    defineField({
+      name: 'language',
+      type: 'string',
+      readOnly: true,
+      hidden: true,
+      validation: (rule) => rule.valid('en', 'es'),
+    }),
     defineField({ ...title, group: 'content' }),
     defineField({
       name: 'slug',
       type: 'slug',
       group: 'content',
-      options: { source: 'title' },
+      options: {
+        source: 'title',
+        documentInternationalization: { exclude: true },
+        async isUnique(slug, { document, getClient }) {
+          const id = document?._id.replace(/^drafts\./, '');
+          return getClient({ apiVersion: '2026-03-01' }).fetch<boolean>(`!defined(*[
+            _type == "post" && coalesce(language, "en") == $language
+            && slug.current == $slug && !(_id in $ids)
+          ][0]._id)`, {
+            language: document?.language ?? 'en',
+            slug,
+            ids: id ? [id, `drafts.${id}`] : [],
+          }, { perspective: 'raw' });
+        },
+      },
       validation: (rule) => rule.required().custom((value) =>
         !value || /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value.current ?? '') || 'Use lowercase letters, numbers, and hyphens',
       ),

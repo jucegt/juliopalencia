@@ -4,10 +4,12 @@ import { defineConfig, fontProviders } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import cloudflare from '@astrojs/cloudflare';
 import sanity from '@sanity/astro';
+import { getSiteLocale, sites } from './src/i18n/sites.mjs';
 
 if (existsSync('.env')) process.loadEnvFile();
 
 const localContent = process.env.SANITY_LOCAL_CONTENT === '1';
+const locale = getSiteLocale(process.env.SITE_LOCALE);
 const astroProjectId = process.env.SANITY_PROJECT_ID;
 const projectId = localContent ? 'local' : astroProjectId || process.env.SANITY_STUDIO_PROJECT_ID;
 const readToken = localContent ? undefined : process.env.SANITY_API_READ_TOKEN || undefined;
@@ -43,7 +45,7 @@ const ASTRO_FONTS = [
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://juliopalencia.com',
+  site: sites[locale].origin,
   fonts: ASTRO_FONTS,
   integrations: [
     sanity({
@@ -56,7 +58,11 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
-    define: { __SANITY_LOCAL_CONTENT__: JSON.stringify(localContent) },
+    define: {
+      __SANITY_LOCAL_CONTENT__: JSON.stringify(localContent),
+      __SITE_LOCALE__: JSON.stringify(locale),
+      __SITES__: JSON.stringify(sites),
+    },
   },
 
   adapter: cloudflare(),

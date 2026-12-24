@@ -1,0 +1,35 @@
+---
+import { otherLocale, pageUrl, routes, ui } from '@src/i18n/config';
+
+interface Props {
+  alternatePath?: string;
+  alternateAnchors?: string[];
+  article?: boolean;
+}
+const { alternatePath, alternateAnchors, article } = Astro.props;
+const label = alternatePath || !article
+  ? (otherLocale === 'en' ? 'English' : 'Español')
+  : ui.otherLanguageArticles;
+const href = pageUrl(alternatePath ?? routes[otherLocale][article ? 'writing' : 'home'], otherLocale);
+---
+
+<a
+  href={href}
+  hreflang={otherLocale}
+  lang={alternatePath || !article ? otherLocale : undefined}
+  data-astro-reload
+  data-language-anchors={alternateAnchors?.join(' ')}
+  class="rounded-sm underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-4"
+>{label}</a>
+
+<script>
+  function updateLanguageLink() {
+    const link = document.querySelector<HTMLAnchorElement>('[data-language-anchors]');
+    if (!link) return;
+    const anchor = location.hash.slice(1);
+    link.hash = link.dataset.languageAnchors?.split(' ').includes(anchor) ? anchor : '';
+  }
+
+  document.addEventListener('astro:page-load', updateLanguageLink);
+  window.addEventListener('hashchange', updateLanguageLink);
+</script>

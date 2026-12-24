@@ -1,11 +1,11 @@
 ---
 import { ArrowUpRightIcon } from '@lucide/astro';
-import type { ProjectsQueryResult } from '@src/sanity/sanity.types';
+import type { getProjects } from '@src/sanity/content';
 import { transitionName } from '@utility/utils';
 import Link from './Link.astro';
 
 interface Props {
-  projects: ProjectsQueryResult;
+  projects: Awaited<ReturnType<typeof getProjects>>;
   preview?: boolean;
 }
 const { projects, preview = false } = Astro.props;

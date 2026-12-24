@@ -1,12 +1,13 @@
 ---
 import CommonHead from '@component/CommonHead.astro';
+import { locale } from '@src/i18n/config';
 import '@style/global.css';
 
 type Props = import('astro/types').ComponentProps<typeof CommonHead>;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={locale}>
   <head>
     <CommonHead {...Astro.props} />
   </head>
@@ -19,14 +20,37 @@ type Props = import('astro/types').ComponentProps<typeof CommonHead>;
   (() => {
     const darkMode = window.matchMedia('(prefers-color-scheme: dark)');
     const themeSwitcher = '[data-theme-switcher]';
-    let theme = 'system';
+    const themeKey = 'color-theme';
+    const sharedDomain = 'juliopalencia.com';
 
-    try {
-      const saved = localStorage.getItem('color-theme');
-      if (saved === 'light' || saved === 'dark') theme = saved;
-    } catch {
-      // The system preference still works when storage is unavailable.
+    function readTheme() {
+      const shared = document.cookie.split('; ').find((cookie) => cookie.startsWith(`${themeKey}=`))?.slice(themeKey.length + 1);
+      if (shared === 'light' || shared === 'dark' || shared === 'system') return shared;
+      try {
+        const saved = localStorage.getItem(themeKey);
+        if (saved === 'light' || saved === 'dark') {
+          saveTheme(saved);
+          return saved;
+        }
+      } catch {
+        // The system preference still works when storage is unavailable.
+      }
+      return 'system';
     }
+
+    function saveTheme(value: string) {
+      const host = location.hostname;
+      if (location.protocol === 'https:' && (host === sharedDomain || host === `es.${sharedDomain}`)) {
+        document.cookie = `${themeKey}=${value}; Domain=${sharedDomain}; Path=/; Max-Age=31536000; SameSite=Lax; Secure`;
+      }
+      try {
+        localStorage.setItem(themeKey, value);
+      } catch {
+        // Keep the selection for this visit even if it cannot be saved.
+      }
+    }
+
+    let theme = readTheme();
 
     function applyTheme() {
       document.documentElement.classList.toggle(
@@ -51,11 +75,7 @@ type Props = import('astro/types').ComponentProps<typeof CommonHead>;
       theme = value;
       applyTheme();
       syncThemeControls();
-      try {
-        localStorage.setItem('color-theme', theme);
-      } catch {
-        // Keep the selection for this visit even if it cannot be saved.
-      }
+      saveTheme(theme);
     }
 
     document.addEventListener(
@@ -70,6 +90,11 @@ type Props = import('astro/types').ComponentProps<typeof CommonHead>;
 
     darkMode.addEventListener('change', applyTheme);
     document.addEventListener('DOMContentLoaded', syncThemeControls);
+    window.addEventListener('pageshow', () => {
+      theme = readTheme();
+      applyTheme();
+      syncThemeControls();
+    });
     document.addEventListener('astro:after-swap', () => {
       document.documentElement.dataset.clientNavigation = '';
       applyTheme();

@@ -1,0 +1,36 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ExperienceList from '@component/ExperienceList.astro';
+import ProjectList from '@component/ProjectList.astro';
+import PostList from '@component/PostList.astro';
+import SectionLayout from '@layout/SectionLayout.astro';
+import { locale, otherLocale, routes, sections, ui } from '@src/i18n/config';
+import { getExperience, getProjects, getPosts, getSectionPages } from '@src/sanity/content';
+
+export const getStaticPaths = (() => sections.map((section) => ({
+  params: { section: routes[locale][section].slice(1) },
+  props: { section },
+}))) satisfies GetStaticPaths;
+
+const { section } = Astro.props;
+const [pages, entries, projects, posts, alternateEntries, alternateProjects] = await Promise.all([
+  getSectionPages(),
+  section === 'experience' ? getExperience() : [],
+  section === 'projects' ? getProjects() : [],
+  section === 'writing' ? getPosts() : [],
+  section === 'experience' ? getExperience(otherLocale) : [],
+  section === 'projects' ? getProjects(otherLocale) : [],
+]);
+const page = pages[section];
+const homeHref = section === 'writing' && !posts.length ? '/' : `/#${section}`;
+const alternateAnchors = [...alternateEntries, ...alternateProjects]
+  .map(({ id }) => id).filter((id): id is string => Boolean(id));
+---
+
+<SectionLayout section={section} page={page} homeHref={homeHref} alternateAnchors={alternateAnchors}>
+  {section === 'experience' && <ExperienceList entries={entries} />}
+  {section === 'projects' && <ProjectList projects={projects} />}
+  {section === 'writing' && (posts.length ? <PostList posts={posts} /> : (
+    <p class="mt-3 text-muted-foreground">{page.emptyMessage || ui.emptyWriting}</p>
+  ))}
+</SectionLayout>

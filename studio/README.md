@@ -27,14 +27,31 @@ pnpm --filter @juliopalencia/studio exec sanity migrations run page-metadata --n
 
 The first command previews the mutations. The migration combines the home copy, carries over existing SEO values, and creates the three individual section pages without overwriting edits to the new fields or deleting legacy documents. `company` remains the stored type for existing Experience entries.
 
+### Add Spanish to an existing dataset
+
+Export a backup first, then preview and apply the additive migration. Run the commands from the repository root, using the configured dataset:
+
+```sh
+pnpm --filter @juliopalencia/studio exec sanity datasets export production before-spanish.tar.gz
+pnpm --filter @juliopalencia/studio exec sanity migrations run spanish-content
+pnpm --filter @juliopalencia/studio exec sanity migrations run spanish-content --no-dry-run
+```
+
+The migration uses the initial translations in `seed.ndjson`, fills missing Spanish objects for matching documents and roles, and marks legacy articles as English. It preserves existing translations, article slugs, and document IDs. Review the initial translations against the current English copy in Studio, and translate any additional entries created outside the seed. New imports of `seed.ndjson` already include the Spanish copy.
+
+Edit **Español** on the home and section pages, projects, and individual experience roles. The Spanish build requires translated title/copy and SEO fields on the home and section pages. Projects or roles without Spanish copy are omitted from Spanish listings. For articles, choose a language when creating a document, or create a linked translation from the language menu on an existing article. Each article is published independently; a draft does not create a public language link. Use the destinations appropriate to the language when inserting links in article copy.
+
 ## Build the public site on publish
 
-1. Connect the Worker to this repository in [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/deploy-hooks/). Keep its root directory at the repo root. Set the build command to `pnpm build` and the deploy command to `pnpm run deploy`, which uploads Astro's existing Cloudflare Build Output without workspace auto-detection. Add `SANITY_PROJECT_ID` and `SANITY_DATASET` to its **build** variables, plus the read-only secret if needed.
-2. Create a Deploy Hook for the production branch under **Settings → Builds → Deploy Hooks**. In Sanity Manage, create a webhook for the production dataset with that URL, method `POST`, and **Create**, **Update**, and **Delete** enabled. Leave draft and release-version events disabled. Use this GROQ filter:
+1. Connect both Workers to this repository in [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/deploy-hooks/). Keep the existing `juliopalencia` Worker for English (`SITE_LOCALE=en`, also the default). Set `SITE_LOCALE=es` on the new `juliopalencia-es` Worker's **build** variables. The Spanish Worker declares `es.juliopalencia.com` as its Custom Domain; Cloudflare provisions DNS and TLS in the `juliopalencia.com` zone. Keep the existing English domain configuration. For the initial launch, deploy Spanish before the English version that links to it.
+2. For both Workers, keep the repository root as the build directory, set `pnpm build` as the build command, and set `pnpm run deploy` as the deploy command. Add `SANITY_PROJECT_ID` and `SANITY_DATASET` to the **build** variables, plus the read-only secret if needed. For manual builds, build and deploy each locale before building the next one: both builds use `.cloudflare/output/`.
+3. Create a Deploy Hook for the production branch of each Worker under **Settings → Builds → Deploy Hooks**. In Sanity Manage, create one webhook per Deploy Hook for the production dataset, with method `POST` and **Create**, **Update**, and **Delete** enabled. Leave draft and release-version events disabled. Use this GROQ filter for both:
 
    ```groq
-   coalesce(after()._type, before()._type) in ["siteSettings", "home", "sectionPage", "company", "project", "post"]
+   coalesce(after()._type, before()._type) in ["siteSettings", "home", "sectionPage", "company", "project", "post", "translation.metadata"]
    ```
 
    Use `{}` as the projection; Cloudflare only needs the POST. Treat the hook URL as a secret.
-3. Save a draft in a test environment and check that it does not start a build. Publish and unpublish a test article there to verify that the next successful deployment adds and removes its route. The public site reads only published content at build time.
+4. Save a draft in a test environment and check that it does not start a build. Publish and unpublish a test translation to verify that successful deployments add and remove its public route and update the other language's selector. The public site reads only published content at build time.
+
+For local verification in PowerShell, set `$env:SANITY_LOCAL_CONTENT='1'` and `$env:SITE_LOCALE='es'` (or `'en'`), then run `pnpm build` or `pnpm exec astro dev --background`. Stop the dev server before changing locales.

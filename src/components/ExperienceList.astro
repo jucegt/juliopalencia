@@ -1,17 +1,18 @@
 ---
 import { formatMonthYear, transitionName } from '@utility/utils';
-import type { ExperienceQueryResult } from '@src/sanity/sanity.types';
+import type { getExperience } from '@src/sanity/content';
+import { locale, ui } from '@src/i18n/config';
 
 interface Props {
-  entries: ExperienceQueryResult;
+  entries: Awaited<ReturnType<typeof getExperience>>;
   preview?: boolean;
 }
 const { entries, preview = false } = Astro.props;
 const CompanyHeading = preview ? 'h3' : 'h2';
 const RoleHeading = preview ? 'h4' : 'h3';
 
-const yearFormat = new Intl.NumberFormat('en', { style: 'unit', unit: 'year', unitDisplay: 'long' });
-const monthDurationFormat = new Intl.NumberFormat('en', { style: 'unit', unit: 'month', unitDisplay: 'long' });
+const yearFormat = new Intl.NumberFormat(locale, { style: 'unit', unit: 'year', unitDisplay: 'long' });
+const monthDurationFormat = new Intl.NumberFormat(locale, { style: 'unit', unit: 'month', unitDisplay: 'long' });
 const today = new Date();
 
 function formatTenure(start: string, end: string | null) {
@@ -42,7 +43,7 @@ function formatTenure(start: string, end: string | null) {
               {formatTenure(start, end)}{' · '}
               <time datetime={start}>{formatMonthYear(start)}</time>
               {' – '}
-              {end ? <time datetime={end}>{formatMonthYear(end)}</time> : 'Present'}
+              {end ? <time datetime={end}>{formatMonthYear(end)}</time> : ui.present}
             </p>
             <p class="mt-2 leading-relaxed text-muted-foreground">{summary}</p>
           </li>

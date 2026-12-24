@@ -1,7 +1,8 @@
 import { LaptopIcon, MoonIcon, SunIcon } from '@lucide/astro';
+import { ui } from '@src/i18n/config';
 
 export const themes = [
-  { value: 'light', label: 'Light', icon: SunIcon },
-  { value: 'dark', label: 'Dark', icon: MoonIcon },
-  { value: 'system', label: 'System', icon: LaptopIcon },
+  { value: 'light', label: ui.light, icon: SunIcon },
+  { value: 'dark', label: ui.dark, icon: MoonIcon },
+  { value: 'system', label: ui.system, icon: LaptopIcon },
 ];

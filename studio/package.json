@@ -9,6 +9,7 @@
     "typegen": "sanity schemas extract --enforce-required-fields --force && sanity typegen generate"
   },
   "dependencies": {
+    "@sanity/document-internationalization": "^7.0.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sanity": "^7.1.0",
