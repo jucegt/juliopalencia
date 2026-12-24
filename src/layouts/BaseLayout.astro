@@ -1,0 +1,80 @@
+---
+import CommonHead from '@component/CommonHead.astro';
+import '@style/global.css';
+
+type Props = import('astro/types').ComponentProps<typeof CommonHead>;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <CommonHead {...Astro.props} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<script>
+  (() => {
+    const darkMode = window.matchMedia('(prefers-color-scheme: dark)');
+    const themeSwitcher = '[data-theme-switcher]';
+    let theme = 'system';
+
+    try {
+      const saved = localStorage.getItem('color-theme');
+      if (saved === 'light' || saved === 'dark') theme = saved;
+    } catch {
+      // The system preference still works when storage is unavailable.
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle(
+        'dark',
+        theme === 'dark' || (theme === 'system' && darkMode.matches),
+      );
+    }
+
+    function syncThemeControls() {
+      document.querySelectorAll<HTMLElement>(themeSwitcher).forEach((tabs) => {
+        tabs.dataset.defaultValue = theme;
+        tabs.dispatchEvent(
+          new CustomEvent('tabs:select', { detail: { value: theme } }),
+        );
+      });
+    }
+
+    function setTheme(value: unknown) {
+      if (value === theme) return;
+      if (value !== 'light' && value !== 'dark' && value !== 'system') return;
+
+      theme = value;
+      applyTheme();
+      syncThemeControls();
+      try {
+        localStorage.setItem('color-theme', theme);
+      } catch {
+        // Keep the selection for this visit even if it cannot be saved.
+      }
+    }
+
+    document.addEventListener(
+      'tabs:change',
+      (event) => {
+        if (event.target instanceof Element && event.target.matches(themeSwitcher)) {
+          setTheme((event as CustomEvent<{ value: string }>).detail.value);
+        }
+      },
+      true,
+    );
+
+    darkMode.addEventListener('change', applyTheme);
+    document.addEventListener('DOMContentLoaded', syncThemeControls);
+    document.addEventListener('astro:after-swap', () => {
+      document.documentElement.dataset.clientNavigation = '';
+      applyTheme();
+      syncThemeControls();
+    });
+    applyTheme();
+  })();
+</script>

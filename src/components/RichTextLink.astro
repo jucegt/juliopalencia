@@ -1,0 +1,12 @@
+---
+import type { MarkProps } from '@portabletext/astro/types';
+import Link from './Link.astro';
+
+type Props = MarkProps<{ href?: string }>;
+const href = Astro.props.node.markDef?.href?.trim();
+const safeHref = href && /^(https?:\/\/|mailto:|#|\/(?![/\\]))/i.test(href) ? href : undefined;
+---
+
+{safeHref ? (
+  <Link href={safeHref} class="rounded-sm text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-4"><slot /></Link>
+) : <slot />}

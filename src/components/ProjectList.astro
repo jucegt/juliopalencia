@@ -1,0 +1,28 @@
+---
+import { ArrowUpRightIcon } from '@lucide/astro';
+import type { ProjectsQueryResult } from '@src/sanity/sanity.types';
+import { transitionName } from '@utility/utils';
+import Link from './Link.astro';
+
+interface Props {
+  projects: ProjectsQueryResult;
+  preview?: boolean;
+}
+const { projects, preview = false } = Astro.props;
+const Heading = preview ? 'h3' : 'h2';
+---
+
+<ul class="mt-3 divide-y">
+  {(preview ? projects.slice(0, 1) : projects).map(({ _id, id, title, href, description }) => (
+    <li id={id} transition:name={transitionName('project-', _id)} class="scroll-mt-8 py-4">
+      <Heading class="font-medium">
+        {href && /^https?:\/\//i.test(href) ? (
+          <Link href={href} class="inline-flex items-center gap-1 rounded-sm underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-4">
+            {title} <ArrowUpRightIcon class="size-3 text-muted-foreground" aria-hidden="true" />
+          </Link>
+        ) : title}
+      </Heading>
+      <p class="mt-1 leading-relaxed text-muted-foreground">{description}</p>
+    </li>
+  ))}
+</ul>

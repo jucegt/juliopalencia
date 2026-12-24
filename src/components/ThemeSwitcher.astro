@@ -1,0 +1,14 @@
+---
+import { Tabs, TabsList, TabsTrigger } from '@component/ui/tabs';
+import { themes } from './header-options';
+---
+
+<Tabs defaultValue="system" data-theme-switcher>
+  <TabsList variant="line" class="gap-1" aria-label="Color theme">
+    {themes.map(({ value, label, icon: Icon }) => (
+      <TabsTrigger value={value} class="size-7 rounded-sm p-0" title={label} aria-label={label}>
+        <Icon class="size-3.5" aria-hidden="true" />
+      </TabsTrigger>
+    ))}
+  </TabsList>
+</Tabs>

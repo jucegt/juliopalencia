@@ -1,0 +1,9 @@
+packages:
+  - studio
+
+allowBuilds:
+  workerd: true
+minimumReleaseAgeExclude:
+  - '@astrojs/vite-plugin-astro@0.1.6'
+  - astro@7.5.1
+  - '@astrojs/cloudflare@15.0.0'

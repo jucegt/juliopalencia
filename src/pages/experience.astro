@@ -1,0 +1,11 @@
+---
+import ExperienceList from '@component/ExperienceList.astro';
+import SectionLayout from '@layout/SectionLayout.astro';
+import { getExperience, getSectionPages } from '@src/sanity/content';
+
+const [entries, { experience }] = await Promise.all([getExperience(), getSectionPages()]);
+---
+
+<SectionLayout section="experience" page={experience} homeHref="/#experience">
+  <ExperienceList entries={entries} />
+</SectionLayout>

@@ -1,0 +1,16 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'target' | 'rel'> {
+  href: string;
+}
+
+const { href, ...attributes } = Astro.props;
+const url = URL.parse(href, Astro.url);
+const external = url &&
+  (url.protocol === 'https:' || url.protocol === 'http:') &&
+  url.host !== Astro.url.host &&
+  url.host !== Astro.site?.host;
+---
+
+<a {...attributes} href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}><slot />{external && <span class="sr-only"> (opens in a new tab)</span>}</a>

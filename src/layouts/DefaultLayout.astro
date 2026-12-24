@@ -1,0 +1,18 @@
+---
+import BaseLayout from '@layout/BaseLayout.astro';
+import SiteFooter from '@component/SiteFooter.astro';
+import { getSettings } from '@src/sanity/content';
+
+type Props = import('astro/types').ComponentProps<typeof BaseLayout>;
+
+const settings = await getSettings();
+---
+
+<BaseLayout {...Astro.props}>
+  <div class="mx-auto flex min-h-dvh max-w-2xl flex-col px-6 pt-16 pb-8 sm:px-8 sm:pt-24 sm:pb-12">
+    <main class="grow text-base">
+      <slot />
+    </main>
+    <SiteFooter email={settings.email} socialLinks={settings.socialLinks} />
+  </div>
+</BaseLayout>
