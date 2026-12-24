@@ -19,8 +19,13 @@
   --page-enter-delay: calc(--value(integer) * var(--page-enter-step));
 }
 
+html[data-client-navigation] {
+  --page-enter-duration: 0ms;
+  --page-enter-step: 0ms;
+}
+
 @theme inline {
-  --animate-page-enter: page-enter 1s ease var(--page-enter-delay, 0ms) backwards;
+  --animate-page-enter: page-enter var(--page-enter-duration, 1s) ease var(--page-enter-delay, 0ms) backwards;
   --font-sans: var(--font-dm-sans);
   --font-mono: var(--font-dm-mono);
   --font-heading: var(--font-heading, var(--font-sans));

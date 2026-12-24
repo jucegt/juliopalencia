@@ -1,6 +1,6 @@
 ---
 import type { MarkdownInstance } from 'astro';
-import { formatPostDate } from '@utility/utils';
+import { formatPostDate, postTransitionName } from '@utility/utils';
 
 interface Props {
   preview?: boolean;
@@ -21,10 +21,10 @@ const posts = Object.values(import.meta.glob<MarkdownInstance<PostFrontmatter>>(
   {(preview ? posts.slice(0, 1) : posts).map(({ url, frontmatter: { title, date, description } }) => (
     <li class="py-4">
       <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <a href={url} class="rounded-sm underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-4">{title}</a>
-        <time datetime={date} class="font-mono text-sm text-muted-foreground">{formatPostDate(date)}</time>
+        <a href={url} transition:name={url && postTransitionName(url)} class="rounded-sm underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-4">{title}</a>
+        <time datetime={date} transition:name={url && `date-${postTransitionName(url)}`} class="font-mono text-sm text-muted-foreground">{formatPostDate(date)}</time>
       </div>
-      <p class="mt-1 leading-relaxed text-muted-foreground">{description}</p>
+      <p transition:name={url && `description-${postTransitionName(url)}`} class="mt-1 w-fit leading-relaxed text-muted-foreground">{description}</p>
     </li>
   ))}
 </ul>

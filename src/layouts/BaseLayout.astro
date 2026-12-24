@@ -79,6 +79,7 @@ const {
     darkMode.addEventListener('change', applyTheme);
     document.addEventListener('DOMContentLoaded', syncThemeControls);
     document.addEventListener('astro:after-swap', () => {
+      document.documentElement.dataset.clientNavigation = '';
       applyTheme();
       syncThemeControls();
     });

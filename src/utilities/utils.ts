@@ -25,3 +25,7 @@ export function formatMonthYear(date: string) {
 export function formatPostDate(date: string) {
   return postDateFormat.format(new Date(date));
 }
+
+export function postTransitionName(pathname: string) {
+  return `post${pathname.replace(/\/$/, "").replace(/[^a-z0-9-]/gi, (character) => `_${character.charCodeAt(0).toString(16)}_`)}`;
+}

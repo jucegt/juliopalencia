@@ -74,10 +74,10 @@ const companies = preview ? experience.slice(0, 1) : experience;
 <div class="mt-3 divide-y">
   {companies.map(({ company, id, roles }) => (
     <div id={id} class="grid scroll-mt-8 gap-3 py-5 sm:grid-cols-4 sm:gap-6">
-      <CompanyHeading class="font-medium">{company}</CompanyHeading>
+      <CompanyHeading transition:name={id && `company-${id}`} class="w-fit font-medium">{company}</CompanyHeading>
       <ol class="space-y-5 sm:col-span-3">
-        {(preview ? roles.slice(0, 1) : roles).map(({ title, start, end, summary }) => (
-          <li>
+        {(preview ? roles.slice(0, 1) : roles).map(({ title, start, end, summary }, index) => (
+          <li transition:name={id && index === 0 ? `role-${id}` : undefined}>
             <RoleHeading class="font-medium">{title}</RoleHeading>
             <p class="mt-0.5 font-mono text-sm text-muted-foreground">
               {formatTenure(start, end)}{' · '}

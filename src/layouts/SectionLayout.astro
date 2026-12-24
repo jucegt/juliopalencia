@@ -13,7 +13,7 @@ const { title, description, homeHref } = Astro.props;
   <button type="button" data-back-fallback={homeHref} class="cursor-pointer rounded-sm text-sm text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4">
     ← Back
   </button>
-  <h1 class="mt-10 text-2xl font-semibold tracking-tight motion-safe:animate-page-enter">{title}</h1>
+  <h1 transition:name={`section-${title.toLowerCase()}`} class="mt-10 w-fit text-2xl font-semibold tracking-tight motion-safe:animate-page-enter">{title}</h1>
   <div class="enter-step-1 motion-safe:animate-page-enter">
     <slot />
   </div>
