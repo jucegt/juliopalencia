@@ -1,25 +1,49 @@
 ---
 import DefaultLayout from '@layout/DefaultLayout.astro';
+import ExperienceList from '@component/ExperienceList.astro';
+import ProjectList from '@component/ProjectList.astro';
+import PostList from '@component/PostList.astro';
+
+const sectionClass = 'mt-8 scroll-mt-8 pt-16';
+const linkClass = 'rounded-sm underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-4';
+
+const sections = [
+  { id: 'experience', title: 'Experience', cta: 'Full experience', List: ExperienceList },
+  { id: 'projects', title: 'Projects', cta: 'Explore projects', List: ProjectList },
+  { id: 'writing', title: 'Writing', cta: 'Browse articles', List: PostList },
+];
 ---
 
-<DefaultLayout>
-  <div class="mx-auto max-w-xl px-6 py-16 sm:py-28">
-    <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">
-      juliopalencia.com
-    </h1>
-    <p class="mt-2 text-muted-foreground">
-      Senior Frontend Developer · Guatemala
-    </p>
-    <p class="mt-8 text-lg leading-relaxed">
-      I came to frontend development through design. For over 13 years, I’ve
-      been building interfaces that feel simple to use and are easy for other
-      developers to maintain.
-    </p>
-    <a
-      href="mailto:hola@juliopalencia.com"
-      class="mt-6 inline-block underline decoration-muted-foreground underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-4"
-    >
-      hola@juliopalencia.com
-    </a>
-  </div>
+<DefaultLayout description="Writing, projects, and experience from Julio Palencia, a Senior Fullstack Developer based in Guatemala.">
+  <section id="about" aria-labelledby="intro-title" class="scroll-mt-8">
+    <div>
+      <h1 id="intro-title" class="text-2xl font-semibold tracking-tight">Julio Palencia</h1>
+      <p class="mt-2 text-muted-foreground">Senior Fullstack Developer · Guatemala</p>
+    </div>
+
+    <div class="mt-8 space-y-4 leading-relaxed text-muted-foreground">
+      <p>
+        I’m a fullstack developer who cares about design and how software feels to use.
+        I like working on the whole experience, from what happens behind the scenes
+        to the details people notice on screen.
+      </p>
+      <p>
+        I currently work as a Senior Frontend Developer at <a href="#autoweb" class:list={[linkClass, 'text-foreground']}>AutoWeb</a>,
+        building web experiences with React and Next.js. Outside of work, I’m building{' '}
+        <a href="#runuk" class:list={[linkClass, 'text-foreground']}>runuk</a>, an independent studio focused on software engineering and digital experiences.
+      </p>
+    </div>
+  </section>
+
+  {sections.map(({ id, title, cta, List }) => (
+    <section id={id} aria-labelledby={`${id}-title`} class={sectionClass}>
+      <div class="flex items-baseline justify-between gap-4">
+        <h2 id={`${id}-title`} class="text-xl font-semibold">{title}</h2>
+        <a href={`/${id}`} class:list={[linkClass, 'text-sm text-muted-foreground hover:text-foreground']}>
+          {cta} <span aria-hidden="true">→</span>
+        </a>
+      </div>
+      <List preview />
+    </section>
+  ))}
 </DefaultLayout>

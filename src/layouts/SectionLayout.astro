@@ -1,0 +1,35 @@
+---
+import DefaultLayout from '@layout/DefaultLayout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  homeHref: string;
+}
+const { title, description, homeHref } = Astro.props;
+---
+
+<DefaultLayout title={`${title} — Julio Palencia`} description={description}>
+  <button type="button" data-back-fallback={homeHref} class="cursor-pointer rounded-sm text-sm text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4">
+    ← Back
+  </button>
+  <h1 class="mt-10 text-2xl font-semibold tracking-tight">{title}</h1>
+  <slot />
+</DefaultLayout>
+
+<script>
+  import { navigate } from 'astro:transitions/client';
+
+  document.addEventListener('click', (event) => {
+    const button = event.target instanceof Element
+      ? event.target.closest<HTMLButtonElement>('button[data-back-fallback]')
+      : null;
+    if (!button) return;
+
+    if (history.length > 1) {
+      history.back();
+    } else {
+      void navigate(button.dataset.backFallback ?? '/');
+    }
+  });
+</script>

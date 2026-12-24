@@ -1,0 +1,94 @@
+---
+import { formatMonthYear } from '@utility/utils';
+
+interface Props {
+  preview?: boolean;
+}
+const { preview = false } = Astro.props;
+const CompanyHeading = preview ? 'h3' : 'h2';
+const RoleHeading = preview ? 'h4' : 'h3';
+
+const yearFormat = new Intl.NumberFormat('en', { style: 'unit', unit: 'year', unitDisplay: 'long' });
+const monthDurationFormat = new Intl.NumberFormat('en', { style: 'unit', unit: 'month', unitDisplay: 'long' });
+const today = new Date();
+
+function formatTenure(start: string, end?: string) {
+  const first = new Date(start);
+  const last = end ? new Date(end) : today;
+  // Only months are known, so count both the first and last calendar months.
+  const totalMonths = (last.getUTCFullYear() - first.getUTCFullYear()) * 12
+    + last.getUTCMonth() - first.getUTCMonth() + 1;
+  const years = Math.floor(totalMonths / 12);
+  const months = totalMonths % 12;
+
+  return [
+    years ? yearFormat.format(years) : '',
+    months ? monthDurationFormat.format(months) : '',
+  ].filter(Boolean).join(' ');
+}
+
+const experience = [
+  {
+    company: 'AutoWeb, Inc.',
+    id: 'autoweb',
+    roles: [
+      {
+        title: 'Senior Frontend Developer',
+        start: '2020-05',
+        summary: 'Helped move SEM sites to React and Next.js, contributing to a 35% improvement in conversion performance.',
+      },
+      {
+        title: 'Frontend Designer & Developer',
+        start: '2015-06',
+        end: '2020-05',
+        summary: 'Brought a consistent look and feel to corporate sites, consumer products, and campaign landing pages.',
+      },
+    ],
+  },
+  {
+    company: 'XYZ Network',
+    roles: [
+      {
+        title: 'Frontend Developer',
+        start: '2014-07',
+        end: '2015-06',
+        summary: 'Built WordPress sites for Spanish-language publications, including Noticias.com and Guatemala.com.',
+      },
+    ],
+  },
+  {
+    company: 'Push&Pull',
+    roles: [
+      {
+        title: 'Web Designer & Developer',
+        start: '2013-01',
+        end: '2014-07',
+        summary: 'Designed and built websites and campaign apps for brands across Central America and the Caribbean.',
+      },
+    ],
+  },
+];
+const companies = preview ? experience.slice(0, 1) : experience;
+---
+
+<div class="mt-3 divide-y">
+  {companies.map(({ company, id, roles }) => (
+    <div id={id} class="grid scroll-mt-8 gap-3 py-5 sm:grid-cols-4 sm:gap-6">
+      <CompanyHeading class="font-medium">{company}</CompanyHeading>
+      <ol class="space-y-5 sm:col-span-3">
+        {(preview ? roles.slice(0, 1) : roles).map(({ title, start, end, summary }) => (
+          <li>
+            <RoleHeading class="font-medium">{title}</RoleHeading>
+            <p class="mt-0.5 font-mono text-sm text-muted-foreground">
+              {formatTenure(start, end)}{' · '}
+              <time datetime={start}>{formatMonthYear(start)}</time>
+              {' – '}
+              {end ? <time datetime={end}>{formatMonthYear(end)}</time> : 'Present'}
+            </p>
+            <p class="mt-2 leading-relaxed text-muted-foreground">{summary}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  ))}
+</div>
