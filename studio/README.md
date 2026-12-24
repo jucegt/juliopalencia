@@ -29,7 +29,7 @@ The first command previews the mutations. The migration combines the home copy, 
 
 ## Build the public site on publish
 
-1. Connect the Worker to this repository in [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/deploy-hooks/). Keep its root directory at the repo root. Add `SANITY_PROJECT_ID` and `SANITY_DATASET` to its **build** variables, plus the read-only secret if needed.
+1. Connect the Worker to this repository in [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/deploy-hooks/). Keep its root directory at the repo root. Set the build command to `pnpm build` and the deploy command to `pnpm run deploy`, which uploads Astro's existing Cloudflare Build Output without workspace auto-detection. Add `SANITY_PROJECT_ID` and `SANITY_DATASET` to its **build** variables, plus the read-only secret if needed.
 2. Create a Deploy Hook for the production branch under **Settings → Builds → Deploy Hooks**. In Sanity Manage, create a webhook for the production dataset with that URL, method `POST`, and **Create**, **Update**, and **Delete** enabled. Leave draft and release-version events disabled. Use this GROQ filter:
 
    ```groq
