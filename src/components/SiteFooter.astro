@@ -1,6 +1,7 @@
 ---
 import { ArrowUpRightIcon } from '@lucide/astro';
 import type { SettingsQueryResult } from '@src/sanity/sanity.types';
+import Link from './Link.astro';
 import ThemeSwitcher from './ThemeSwitcher.astro';
 
 type Props = Pick<NonNullable<SettingsQueryResult>, 'email' | 'socialLinks'>;
@@ -13,9 +14,9 @@ const linkClass = 'rounded-sm underline decoration-border underline-offset-4 hov
     <li><a href={`mailto:${email}`} class={linkClass}>Email</a></li>
     {socialLinks.map(({ label, href }) => /^https?:\/\//i.test(href) && (
       <li>
-        <a href={href} class:list={[linkClass, 'inline-flex items-center gap-1']}>
+        <Link href={href} class:list={[linkClass, 'inline-flex items-center gap-1']}>
           {label} <ArrowUpRightIcon class="size-3 text-muted-foreground" aria-hidden="true" />
-        </a>
+        </Link>
       </li>
     ))}
   </ul>
