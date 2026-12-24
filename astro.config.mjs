@@ -43,6 +43,7 @@ const ASTRO_FONTS = [
 
 // https://astro.build/config
 export default defineConfig({
+  site: 'https://juliopalencia.com',
   fonts: ASTRO_FONTS,
   integrations: [
     sanity({

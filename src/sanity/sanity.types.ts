@@ -309,18 +309,24 @@ export type SettingsQueryResult = {
 
 // Source: ../src/sanity/queries.ts
 // Variable: homeQuery
-// Query: *[_type == "home" && _id == "home"][0]{  title, subtitle, content, seoTitle, seoDescription}
+// Query: *[_type == "home" && _id == "home"][0]{  title, subtitle, content, seoTitle, seoDescription, openGraph{  title, description, "imageUrl": image.asset->url, imageAlt}}
 export type HomeQueryResult = {
   title: string;
   subtitle: string;
   content: RichText;
   seoTitle: string;
   seoDescription: string;
+  openGraph: {
+    title: string | null;
+    description: string | null;
+    imageUrl: string | null;
+    imageAlt: string | null;
+  } | null;
 } | null;
 
 // Source: ../src/sanity/queries.ts
 // Variable: sectionPagesQuery
-// Query: *[_type == "sectionPage" && _id in ["experiencePage", "projectsPage", "writingPage"]]{  _id, title, cta, emptyMessage, seoTitle, seoDescription}
+// Query: *[_type == "sectionPage" && _id in ["experiencePage", "projectsPage", "writingPage"]]{  _id, title, cta, emptyMessage, seoTitle, seoDescription, openGraph{  title, description, "imageUrl": image.asset->url, imageAlt}}
 export type SectionPagesQueryResult = Array<{
   _id: string;
   title: string;
@@ -328,6 +334,12 @@ export type SectionPagesQueryResult = Array<{
   emptyMessage: string | null;
   seoTitle: string;
   seoDescription: string;
+  openGraph: {
+    title: string | null;
+    description: string | null;
+    imageUrl: string | null;
+    imageAlt: string | null;
+  } | null;
 }>;
 
 // Source: ../src/sanity/queries.ts
@@ -356,7 +368,7 @@ export type ProjectsQueryResult = Array<{
 
 // Source: ../src/sanity/queries.ts
 // Variable: postsQuery
-// Query: *[  _type == "post" && defined(slug.current) && slug.current != "" && defined(body[0])] | order(date desc, _id asc){  title, "slug": slug.current, date, description, body, seoTitle, seoDescription}
+// Query: *[  _type == "post" && defined(slug.current) && slug.current != "" && defined(body[0])] | order(date desc, _id asc){  title, "slug": slug.current, date, description, body, seoTitle, seoDescription, openGraph{  title, description, "imageUrl": image.asset->url, imageAlt}}
 export type PostsQueryResult = Array<{
   title: string;
   slug: string;
@@ -365,17 +377,23 @@ export type PostsQueryResult = Array<{
   body: RichText;
   seoTitle: string | null;
   seoDescription: string | null;
+  openGraph: {
+    title: string | null;
+    description: string | null;
+    imageUrl: string | null;
+    imageAlt: string | null;
+  } | null;
 }>;
 
 // Query TypeMap
 declare global {
   interface SanityQueries {
     '*[_type == "siteSettings" && _id == "siteSettings"][0]{\n  email, "socialLinks": coalesce(socialLinks[]{label, href}, [])\n}': SettingsQueryResult;
-    '*[_type == "home" && _id == "home"][0]{\n  title, subtitle, content, seoTitle, seoDescription\n}': HomeQueryResult;
-    '*[_type == "sectionPage" && _id in ["experiencePage", "projectsPage", "writingPage"]]{\n  _id, title, cta, emptyMessage, seoTitle, seoDescription\n}': SectionPagesQueryResult;
+    '*[_type == "home" && _id == "home"][0]{\n  title, subtitle, content, seoTitle, seoDescription, openGraph{\n  title, description, "imageUrl": image.asset->url, imageAlt\n}\n}': HomeQueryResult;
+    '*[_type == "sectionPage" && _id in ["experiencePage", "projectsPage", "writingPage"]]{\n  _id, title, cta, emptyMessage, seoTitle, seoDescription, openGraph{\n  title, description, "imageUrl": image.asset->url, imageAlt\n}\n}': SectionPagesQueryResult;
     '*[_type == "company"] | order(order asc, _id asc){\n  "company": title, "id": anchor.current, roles[]{title, start, end, summary}\n}': ExperienceQueryResult;
     '*[_type == "project"] | order(order asc, _id asc){\n  title, "id": coalesce(anchor.current, _id), description, href\n}': ProjectsQueryResult;
-    '*[\n  _type == "post" && defined(slug.current) && slug.current != "" && defined(body[0])\n] | order(date desc, _id asc){\n  title, "slug": slug.current, date, description, body, seoTitle, seoDescription\n}': PostsQueryResult;
+    '*[\n  _type == "post" && defined(slug.current) && slug.current != "" && defined(body[0])\n] | order(date desc, _id asc){\n  title, "slug": slug.current, date, description, body, seoTitle, seoDescription, openGraph{\n  title, description, "imageUrl": image.asset->url, imageAlt\n}\n}': PostsQueryResult;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

@@ -1,6 +1,8 @@
 import { defineQuery } from 'groq';
 
-const pageMetadata = `seoTitle, seoDescription`;
+const pageMetadata = `seoTitle, seoDescription, openGraph{
+  title, description, "imageUrl": image.asset->url, imageAlt
+}`;
 
 export const settingsQuery = defineQuery(`*[_type == "siteSettings" && _id == "siteSettings"][0]{
   email, "socialLinks": coalesce(socialLinks[]{label, href}, [])

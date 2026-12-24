@@ -6,11 +6,11 @@ import type { PostsQueryResult } from '@src/sanity/sanity.types';
 interface Props {
   post: PostsQueryResult[number];
 }
-const { post: { title, date, description, seoTitle, seoDescription } } = Astro.props;
+const { post: { title, date, description, seoTitle, seoDescription, openGraph } } = Astro.props;
 const transitionName = postTransitionName(Astro.url.pathname);
 ---
 
-<DefaultLayout title={seoTitle || title} description={seoDescription || description}>
+<DefaultLayout title={seoTitle || title} description={seoDescription || description} openGraph={openGraph} ogType="article">
   <a href="/writing" class="rounded-sm text-sm text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4">
     ← Back to writing
   </a>

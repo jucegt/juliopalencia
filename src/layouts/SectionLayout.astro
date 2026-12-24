@@ -10,7 +10,7 @@ interface Props {
 const { page, homeHref, section } = Astro.props;
 ---
 
-<DefaultLayout title={page.seoTitle} description={page.seoDescription}>
+<DefaultLayout title={page.seoTitle} description={page.seoDescription} openGraph={page.openGraph}>
   <button type="button" data-back-fallback={homeHref} class="cursor-pointer rounded-sm text-sm text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4">
     ← Back
   </button>
