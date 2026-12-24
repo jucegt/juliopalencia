@@ -1,0 +1,26 @@
+---
+import type { GetStaticPaths } from 'astro';
+import RichText from '@component/RichText.astro';
+import PostLayout from '@layout/PostLayout.astro';
+import { getPosts } from '@src/sanity/content';
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  const seen = new Set<string>();
+
+  return posts.map((post) => {
+    const { slug } = post;
+    if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || seen.has(slug)) {
+      throw new Error(`Invalid or duplicate Sanity article slug: ${slug}`);
+    }
+    seen.add(slug);
+    return { params: { slug }, props: { post } };
+  });
+}) satisfies GetStaticPaths;
+
+const { post } = Astro.props;
+---
+
+<PostLayout post={post}>
+  <RichText value={post.body} />
+</PostLayout>

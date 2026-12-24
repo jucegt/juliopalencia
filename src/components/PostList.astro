@@ -1,30 +1,26 @@
 ---
-import type { MarkdownInstance } from 'astro';
+import type { PostsQueryResult } from '@src/sanity/sanity.types';
 import { formatPostDate, postTransitionName } from '@utility/utils';
 
 interface Props {
+  posts: Pick<PostsQueryResult[number], 'slug' | 'title' | 'date' | 'description'>[];
   preview?: boolean;
 }
-const { preview = false } = Astro.props;
-
-interface PostFrontmatter {
-  title: string;
-  date: string;
-  description: string;
-}
-
-const posts = Object.values(import.meta.glob<MarkdownInstance<PostFrontmatter>>('../pages/writing/*.md', { eager: true }))
-  .sort((a, b) => b.frontmatter.date.localeCompare(a.frontmatter.date));
+const { posts, preview = false } = Astro.props;
 ---
 
 <ul class="mt-3 divide-y">
-  {(preview ? posts.slice(0, 1) : posts).map(({ url, frontmatter: { title, date, description } }) => (
-    <li class="py-4">
-      <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <a href={url} transition:name={url && postTransitionName(url)} class="rounded-sm underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-4">{title}</a>
-        <time datetime={date} transition:name={url && `date-${postTransitionName(url)}`} class="font-mono text-sm text-muted-foreground">{formatPostDate(date)}</time>
-      </div>
-      <p transition:name={url && `description-${postTransitionName(url)}`} class="mt-1 w-fit leading-relaxed text-muted-foreground">{description}</p>
-    </li>
-  ))}
+  {(preview ? posts.slice(0, 1) : posts).map(({ slug, title, date, description }) => {
+    const url = `/writing/${slug}`;
+    const transitionName = postTransitionName(url);
+    return (
+      <li class="py-4">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <a href={url} transition:name={transitionName} class="rounded-sm underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-4">{title}</a>
+          <time datetime={date} transition:name={`date-${transitionName}`} class="font-mono text-sm text-muted-foreground">{formatPostDate(date)}</time>
+        </div>
+        <p transition:name={`description-${transitionName}`} class="mt-1 w-fit leading-relaxed text-muted-foreground">{description}</p>
+      </li>
+    );
+  })}
 </ul>

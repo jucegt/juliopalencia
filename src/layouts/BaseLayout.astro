@@ -2,21 +2,13 @@
 import CommonHead from '@component/CommonHead.astro';
 import '@style/global.css';
 
-interface Props {
-  title?: string;
-  description?: string;
-}
-
-const {
-  title = 'Julio Palencia — Senior Fullstack Developer',
-  description = 'Julio Palencia — Senior Fullstack Developer',
-} = Astro.props;
+type Props = import('astro/types').ComponentProps<typeof CommonHead>;
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <CommonHead title={title} description={description} />
+    <CommonHead {...Astro.props} />
   </head>
   <body>
     <slot />

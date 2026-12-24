@@ -1,8 +1,11 @@
 ---
 import ProjectList from '@component/ProjectList.astro';
 import SectionLayout from '@layout/SectionLayout.astro';
+import { getProjects, getSectionPages } from '@src/sanity/content';
+
+const [projects, { projects: page }] = await Promise.all([getProjects(), getSectionPages()]);
 ---
 
-<SectionLayout title="Projects" description="Selected projects by Julio Palencia." homeHref="/#projects">
-  <ProjectList />
+<SectionLayout section="projects" page={page} homeHref="/#projects">
+  <ProjectList projects={projects} />
 </SectionLayout>

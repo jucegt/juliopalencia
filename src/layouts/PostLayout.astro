@@ -1,14 +1,16 @@
 ---
-import type { MarkdownLayoutProps } from 'astro';
 import DefaultLayout from '@layout/DefaultLayout.astro';
 import { formatPostDate, postTransitionName } from '@utility/utils';
+import type { PostsQueryResult } from '@src/sanity/sanity.types';
 
-type Props = MarkdownLayoutProps<{ title: string; date: string; description: string }>;
-const { frontmatter: { title, date, description } } = Astro.props;
+interface Props {
+  post: PostsQueryResult[number];
+}
+const { post: { title, date, description, seoTitle, seoDescription } } = Astro.props;
 const transitionName = postTransitionName(Astro.url.pathname);
 ---
 
-<DefaultLayout title={`${title} — Julio Palencia`} description={description}>
+<DefaultLayout title={seoTitle || title} description={seoDescription || description}>
   <a href="/writing" class="rounded-sm text-sm text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4">
     ← Back to writing
   </a>

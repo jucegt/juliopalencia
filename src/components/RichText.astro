@@ -1,0 +1,15 @@
+---
+import { PortableText } from '@portabletext/astro';
+import type { PortableTextProps } from '@portabletext/astro/types';
+import RichTextLink from './RichTextLink.astro';
+
+interface Props {
+  value: PortableTextProps['value'];
+}
+
+const { value } = Astro.props;
+---
+
+<div class="space-y-4 [&_blockquote]:border-s [&_blockquote]:ps-4 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:font-semibold [&_ol]:list-decimal [&_ol]:ps-6 [&_ul]:list-disc [&_ul]:ps-6">
+  <PortableText value={value} components={{ mark: { link: RichTextLink } }} />
+</div>

@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "generate-types": "cf workers types"
+    "generate-types": "cf workers types",
+    "sanity:typegen": "pnpm --filter @juliopalencia/studio typegen"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",
