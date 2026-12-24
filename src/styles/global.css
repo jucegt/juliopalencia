@@ -4,7 +4,23 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@theme {
+  --page-enter-step: 90ms;
+
+  @keyframes page-enter {
+    from {
+      opacity: 0;
+      transform: translateY(--spacing(2.5));
+    }
+  }
+}
+
+@utility enter-step-* {
+  --page-enter-delay: calc(--value(integer) * var(--page-enter-step));
+}
+
 @theme inline {
+  --animate-page-enter: page-enter 1s ease var(--page-enter-delay, 0ms) backwards;
   --font-sans: var(--font-dm-sans);
   --font-mono: var(--font-dm-mono);
   --font-heading: var(--font-heading, var(--font-sans));
