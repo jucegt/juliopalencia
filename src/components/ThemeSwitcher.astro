@@ -1,18 +1,14 @@
 ---
-import { SunIcon, MoonIcon, LaptopIcon } from '@lucide/astro';
 import { Tabs, TabsList, TabsTrigger } from '@component/ui/tabs';
+import { themes } from './header-options';
 ---
 
 <Tabs defaultValue="system" data-theme-switcher>
-  <TabsList class="dark:bg-main-frame">
-    <TabsTrigger value="light" class="aspect-square p-0" title="Light">
-      <SunIcon class="size-4" />
-    </TabsTrigger>
-    <TabsTrigger value="dark" class="aspect-square p-0" title="Dark">
-      <MoonIcon class="size-4" />
-    </TabsTrigger>
-    <TabsTrigger value="system" class="aspect-square p-0" title="System">
-      <LaptopIcon class="size-4" />
-    </TabsTrigger>
+  <TabsList variant="line" class="gap-1" aria-label="Color theme">
+    {themes.map(({ value, label, icon: Icon }) => (
+      <TabsTrigger value={value} class="size-7 rounded-sm p-0" title={label} aria-label={label}>
+        <Icon class="size-3.5" aria-hidden="true" />
+      </TabsTrigger>
+    ))}
   </TabsList>
 </Tabs>

@@ -8,8 +8,16 @@ const ASTRO_FONTS = [
   {
     provider: fontProviders.fontsource(),
     name: 'DM Sans Variable',
-    cssVariable: '--font-sans',
+    cssVariable: '--font-dm-sans',
     subsets: ['latin'],
+  },
+  {
+    provider: fontProviders.fontsource(),
+    name: 'DM Mono',
+    cssVariable: '--font-dm-mono',
+    subsets: ['latin'],
+    styles: ['normal'],
+    fallbacks: ['monospace'],
   },
 ];
 

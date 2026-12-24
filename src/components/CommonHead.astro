@@ -17,5 +17,6 @@ const { title, description, enableTransitions = true } = Astro.props;
 <link rel="icon" href="/favicon.ico" />
 <title>{title}</title>
 <meta name="description" content={description} />
-<Font cssVariable="--font-sans" />
+<Font cssVariable="--font-dm-sans" />
+<Font cssVariable="--font-dm-mono" />
 {enableTransitions && <ClientRouter />}

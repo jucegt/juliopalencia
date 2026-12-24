@@ -43,8 +43,8 @@ const {
       );
     }
 
-    function syncThemeSwitchers() {
-      document.querySelectorAll(themeSwitcher).forEach((tabs) => {
+    function syncThemeControls() {
+      document.querySelectorAll<HTMLElement>(themeSwitcher).forEach((tabs) => {
         tabs.dataset.defaultValue = theme;
         tabs.dispatchEvent(
           new CustomEvent('tabs:select', { detail: { value: theme } }),
@@ -52,29 +52,35 @@ const {
       });
     }
 
+    function setTheme(value: unknown) {
+      if (value === theme) return;
+      if (value !== 'light' && value !== 'dark' && value !== 'system') return;
+
+      theme = value;
+      applyTheme();
+      syncThemeControls();
+      try {
+        localStorage.setItem('color-theme', theme);
+      } catch {
+        // Keep the selection for this visit even if it cannot be saved.
+      }
+    }
+
     document.addEventListener(
       'tabs:change',
-      ({ target, detail: { value } }) => {
-        if (!target.matches(themeSwitcher) || value === theme) return;
-        if (value !== 'light' && value !== 'dark' && value !== 'system') return;
-
-        theme = value;
-        applyTheme();
-        syncThemeSwitchers();
-        try {
-          localStorage.setItem('color-theme', theme);
-        } catch {
-          // Keep the selection for this visit even if it cannot be saved.
+      (event) => {
+        if (event.target instanceof Element && event.target.matches(themeSwitcher)) {
+          setTheme((event as CustomEvent<{ value: string }>).detail.value);
         }
       },
       true,
     );
 
     darkMode.addEventListener('change', applyTheme);
-    document.addEventListener('DOMContentLoaded', syncThemeSwitchers);
+    document.addEventListener('DOMContentLoaded', syncThemeControls);
     document.addEventListener('astro:after-swap', () => {
       applyTheme();
-      syncThemeSwitchers();
+      syncThemeControls();
     });
     applyTheme();
   })();

@@ -1,14 +1,15 @@
 ---
 import BaseLayout from '@layout/BaseLayout.astro';
-import Header from '@component/Header.astro';
+import SiteFooter from '@component/SiteFooter.astro';
+
+type Props = import('astro/types').ComponentProps<typeof BaseLayout>;
 ---
 
-<BaseLayout>
-  <Header />
-  <main class="container mx-auto p-6 rounded-t-4xl border-b-0 bg-background dark:bg-muted/30 border border-border dark:border-border/50">
-    <slot />
-    <div class="min-h-dvh"></div>
-    <div class="min-h-dvh"></div>
-    <div class="min-h-dvh"></div>
-  </main>
+<BaseLayout {...Astro.props}>
+  <div class="mx-auto flex min-h-dvh max-w-2xl flex-col px-6 pt-16 pb-8 sm:px-8 sm:pt-24 sm:pb-12">
+    <main class="grow text-base">
+      <slot />
+    </main>
+    <SiteFooter />
+  </div>
 </BaseLayout>
