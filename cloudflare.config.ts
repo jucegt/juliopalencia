@@ -19,6 +19,9 @@ export default defineConfig({
     entrypoint,
     env: {
       ASSETS: bindings.assets(),
+      SANITY_WEBHOOK_TOKEN: locale === 'en' && bindings.secret(),
+      DEPLOY_HOOK_EN: locale === 'en' && bindings.secret(),
+      DEPLOY_HOOK_ES: locale === 'en' && bindings.secret(),
     },
     observability: {
       enabled: false,
